@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ cve.cve_id }} | NVD CVE Dashboard</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <div class="container detail-container">
+        <header>
+            <a href="/cves/list" class="back-link">← Back to List</a>
+            <h1>{{ cve.cve_id }}</h1>
+            <div class="badge status-{{ cve.status.lower().replace(' ', '-') }}">{{ cve.status }}</div>
+        </header>
+
+        <main class="detail-card">
+            <section class="description-section">
+                <h3>Description</h3>
+                <p>{{ cve.description }}</p>
+            </section>
+
+            <hr class="divider">
+
+            <section class="metrics-grid">
+                <div class="metric-item">
+                    <span class="label">Base Score</span>
+                    <span class="value score-{{ (cve.base_score | int) if cve.base_score else 'none' }}">{{
+                        cve.base_score or 'N/A' }}</span>
+                </div>
+                <div class="metric-item">
+                    <span class="label">Identifier</span>
+                    <span class="value">{{ cve.identifier }}</span>
+                </div>
+                <div class="metric-item">
+                    <span class="label">Published</span>
+                    <span class="value">{{ cve.published_date[:10] }}</span>
+                </div>
+                <div class="metric-item">
+                    <span class="label">Last Modified</span>
+                    <span class="value">{{ cve.last_modified_date[:10] }}</span>
+                </div>
+            </section>
+        </main>
+    </div>
+
+</body>
+
+</html>

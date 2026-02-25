@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CVE Dashboard | NVD CVE Data</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <div class="container">
+        <header class="dashboard-header">
+            <h1>CVE Explorer</h1>
+            <p class="subtitle">Real-time vulnerability monitoring and analysis</p>
+            <div class="stats-pill">
+                <strong>Total Records:</strong> {{ total }}
+            </div>
+        </header>
+
+        <div class="controls-panel">
+            <form method="get" class="filter-form">
+                <div class="control-group">
+                    <label for="per_page">Show</label>
+                    <select name="per_page" id="per_page" onchange="this.form.submit()">
+                        <option value="10" {% if per_page==10 %}selected{% endif %}>10</option>
+                        <option value="50" {% if per_page==50 %}selected{% endif %}>50</option>
+                        <option value="100" {% if per_page==100 %}selected{% endif %}>100</option>
+                    </select>
+                    <span>per page</span>
+                </div>
+
+                <div class="control-group">
+                    <label for="sort">Sort by</label>
+                    <select name="sort" id="sort" onchange="this.form.submit()">
+                        <option value="published_date" {% if sort=='published_date' %}selected{% endif %}>Published Date
+                        </option>
+                        <option value="last_modified_date" {% if sort=='last_modified_date' %}selected{% endif %}>Last
+                            Modified Date</option>
+                    </select>
+                </div>
+            </form>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>CVE ID</th>
+                        <th>Identifier</th>
+                        <th>Published Date</th>
+                        <th>Last Modified</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cve in cves %}
+                    <tr onclick="window.location='/cves/{{ cve.cve_id }}';">
+                        <td class="cve-id">{{ cve.cve_id }}</td>
+                        <td class="identifier">{{ cve.identifier }}</td>
+                        <td>{{ cve.published_date[:10] }}</td>
+                        <td>{{ cve.last_modified_date[:10] }}</td>
+                        <td><span class="badge status-{{ cve.status.lower().replace(' ', '-') }}">{{ cve.status
+                                }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <footer class="pagination-footer">
+            <div class="pagination-info">
+                Showing page <strong>{{ page }}</strong> of <strong>{{ total_pages }}</strong>
+            </div>
+            <div class="pagination">
+                {% if page > 1 %}
+                <a href="?page=1&per_page={{ per_page }}&sort={{ sort }}" class="btn-nav">« First</a>
+                <a href="?page={{ page-1 }}&per_page={{ per_page }}&sort={{ sort }}" class="btn-nav">‹ Previous</a>
+                {% endif %}
+
+                <span class="page-current">Page {{ page }}</span>
+
+                {% if page < total_pages %} <a href="?page={{ page+1 }}&per_page={{ per_page }}&sort={{ sort }}"
+                    class="btn-nav">Next ›</a>
+                    <a href="?page={{ total_pages }}&per_page={{ per_page }}&sort={{ sort }}" class="btn-nav">Last »</a>
+                    {% endif %}
+            </div>
+        </footer>
+    </div>
+
+</body>
+
+</html>
